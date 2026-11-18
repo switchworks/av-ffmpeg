@@ -1,0 +1,70 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install meson / ninja
+        run: python -m pip install meson==1.12.1 ninja
+
+      - name: Install MSYS2 packages
+        run: C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm make diffutils pkgconf tar xz curl"
+
+      - name: Get NASM
+        shell: pwsh
+        run: ./scripts/get-nasm.ps1
+
+      - name: Build
+        shell: cmd
+        env:
+          PYTHON: ${{ env.pythonLocation }}\python.exe
+        run: scripts\msvc-bash.bat scripts/all.sh
+
+      - name: Zip package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out/package/* -DestinationPath out/av-ffmpeg-win64.zip
+          Get-FileHash -Algorithm SHA256 out/av-ffmpeg-win64.zip | Format-List
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: av-ffmpeg-win64
+          path: |
+            out/av-ffmpeg-win64.zip
+            out/dl/ffmpeg-*.tar.xz
+            out/dl/dav1d-*.tar.xz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: av-ffmpeg-win64
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes "FFmpeg + dav1d for av (unofficial build). Source tarballs of FFmpeg and dav1d are attached for LGPL compliance." \
+            $(find dist -type f)

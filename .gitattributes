@@ -1,0 +1,30 @@
+# 改行コード統一。リポジトリ内は LF、Windows が実行するものだけ CRLF。
+# core.autocrlf の設定値に関わらず、こちらが優先される。
+
+* text=auto eol=lf
+
+# Windows のシェルが直接読むもの: CRLF でないと壊れる場合がある
+*.ps1   text eol=crlf
+*.psm1  text eol=crlf
+*.psd1  text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.sln   text eol=crlf
+
+# shebang を持つもの: CRLF だとインタプリタ解決が壊れる（claude-code #25711）
+*.sh    text eol=lf
+
+# バイナリ: 変換禁止
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz  binary
+*.exe binary
+*.dll binary
+*.wav binary
+*.flac binary
+*.ogg binary
