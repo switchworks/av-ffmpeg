@@ -7,7 +7,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 OUT=${OUT:-$ROOT/out}
-FFMPEG_VER=9.0.2
+FFMPEG_VER=9.0.3
 SRC=$OUT/src/ffmpeg-$FFMPEG_VER
 BUILD=$OUT/ffmpeg-build
 PREFIX=$OUT/prefix

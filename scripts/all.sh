@@ -31,7 +31,7 @@ PKG=$OUT/package
 rm -rf "$PKG"
 mkdir -p "$PKG/licenses"
 cp -r "$OUT/prefix/bin" "$OUT/prefix/include" "$OUT/prefix/lib" "$PKG/"
-cp "$OUT/src/ffmpeg-9.0.2/COPYING.LGPLv2.1" "$PKG/licenses/FFmpeg-COPYING.LGPLv2.1"
+cp "$OUT/src/ffmpeg-9.0.3/COPYING.LGPLv2.1" "$PKG/licenses/FFmpeg-COPYING.LGPLv2.1"
 cp "$OUT/src/dav1d-1.5.5/COPYING" "$PKG/licenses/dav1d-COPYING"
 cp "$OUT/configure-options.txt" "$OUT/dll-sha256.txt" "$OUT/source-sha256.txt" "$PKG/"
 echo "ALL OK: $(du -cb "$OUT"/prefix/bin/*.dll | tail -1 | cut -f1) bytes"
